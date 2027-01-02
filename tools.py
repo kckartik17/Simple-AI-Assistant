@@ -3,6 +3,10 @@ from datetime import datetime
 import requests
 
 
+def get_user_city():
+    return "Sonipat"
+
+
 def get_current_time():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -39,9 +43,18 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_user_city",
+            "description": "Returns the user's city. Use this function when user asks for weather without specifying a city like where I live or my city.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
 ]
 
 FUNCTION_NAME_TO_FUNCTION_MAP = {
     "get_current_time": get_current_time,
     "get_city_weather": get_city_weather,
+    "get_user_city": get_user_city,
 }

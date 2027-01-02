@@ -26,28 +26,35 @@ while True:
 
     messages.append({"role": "user", "content": user_input})
 
-    response = client.chat.completions.create(
-        model=os.getenv("MODEL"), messages=messages, tools=TOOLS
-    )
-
-    msg = response.choices[0].message
-    if msg.tool_calls:
-        messages.append({"role": "assistant", "content": msg.content})
-
-        for tool_call in msg.tool_calls:
-            func_name = tool_call.function.name
-            func_args = json.loads(tool_call.function.arguments or "{}")
-
-            if func_name in FUNCTION_NAME_TO_FUNCTION_MAP:
-                func = FUNCTION_NAME_TO_FUNCTION_MAP[func_name]
-                result = func(**func_args)
-                messages.append({"role": "tool", "content": str(result)})
-
+    while True:
         response = client.chat.completions.create(
-            model=os.getenv("MODEL"), messages=messages
+            model=os.getenv("MODEL"), messages=messages, tools=TOOLS
         )
 
         msg = response.choices[0].message
+
+        if msg.tool_calls:
+            messages.append({"role": "assistant", "content": msg.content})
+
+            for tool_call in msg.tool_calls:
+                func_name = tool_call.function.name
+                func_args = json.loads(tool_call.function.arguments or "{}")
+
+                if func_name in FUNCTION_NAME_TO_FUNCTION_MAP:
+                    func = FUNCTION_NAME_TO_FUNCTION_MAP[func_name]
+                    result = func(**func_args)
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": str(result),
+                        }
+                    )
+        else:
+            break
+
+        msg = response.choices[0].message
+
     messages.append({"role": "assistant", "content": msg.content})
 
     print(f"Assistant: {msg.content}")
